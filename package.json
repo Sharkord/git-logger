@@ -1,11 +1,13 @@
 {
   "name": "git-logger",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "module": "src/server/index.ts",
   "type": "module",
   "scripts": {
-    "build": "bun build.ts",
-    "publish": "bun publish.ts"
+    "dev": "sharkord-plugin dev",
+    "build": "sharkord-plugin build",
+    "publish": "sharkord-plugin publish",
+    "setup": "bun scripts/setup.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

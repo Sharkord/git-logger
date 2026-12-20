@@ -67,23 +67,11 @@ const onLoad = async (ctx: PluginContext<TPlugin>) => {
     return hooks.map(({ secret, ...hook }) => hook);
   };
 
-  /**
-   * `requires` below is only the default an admin can widen, and these actions
-   * read and write server wide config, so the real check happens here.
-   */
-  const assertAdmin = async (userId: number) => {
-    if (!(await ctx.permissions.userCan(userId, Permission.MANAGE_PLUGINS))) {
-      throw new Error("You cannot manage plugins.");
-    }
-  };
-
   ctx.actions.register({
     name: "list",
     description: "Lists the configured webhooks.",
-    requires: Permission.MANAGE_PLUGINS,
-    executes: async (invoker) => {
-      await assertAdmin(invoker.userId);
-
+    requiresNativePermission: Permission.MANAGE_PLUGINS,
+    executes: async () => {
       return hooks.map(({ secret, ...hook }) => hook);
     },
   });
@@ -91,10 +79,8 @@ const onLoad = async (ctx: PluginContext<TPlugin>) => {
   ctx.actions.register({
     name: "create",
     description: "Creates a webhook.",
-    requires: Permission.MANAGE_PLUGINS,
-    executes: async (invoker, payload) => {
-      await assertAdmin(invoker.userId);
-
+    requiresNativePermission: Permission.MANAGE_PLUGINS,
+    executes: async (_invoker, payload) => {
       const hook = clean(payload);
 
       if (!hook.secret) throw new Error("A secret is required.");
@@ -108,10 +94,8 @@ const onLoad = async (ctx: PluginContext<TPlugin>) => {
   ctx.actions.register({
     name: "update",
     description: "Updates a webhook.",
-    requires: Permission.MANAGE_PLUGINS,
-    executes: async (invoker, payload) => {
-      await assertAdmin(invoker.userId);
-
+    requiresNativePermission: Permission.MANAGE_PLUGINS,
+    executes: async (_invoker, payload) => {
       const existing = hooks.find((hook) => hook.id === payload?.id);
 
       if (!existing) throw new Error("That webhook no longer exists.");
@@ -128,10 +112,8 @@ const onLoad = async (ctx: PluginContext<TPlugin>) => {
   ctx.actions.register({
     name: "remove",
     description: "Deletes a webhook.",
-    requires: Permission.MANAGE_PLUGINS,
-    executes: async (invoker, payload) => {
-      await assertAdmin(invoker.userId);
-
+    requiresNativePermission: Permission.MANAGE_PLUGINS,
+    executes: async (_invoker, payload) => {
       hooks = hooks.filter((hook) => hook.id !== payload?.id);
 
       return persist();
